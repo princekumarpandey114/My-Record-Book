@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Pro Shop Suite | Orders + Credit + Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-primary: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --border: #e2e8f0;
+            --accent: #3b82f6;
+            --accent-grad: linear-gradient(135deg, #3b82f6, #1e40af);
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --input-bg: #f9fafb;
+            --shadow-sm: 0 8px 20px rgba(0,0,0,0.05);
+            --shadow-md: 0 20px 25px -12px rgba(0,0,0,0.1);
+            --radius-xl: 32px;
+            --radius-lg: 24px;
+        }
+
+        body.dark {
+            --bg-primary: #0b1120;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border: #334155;
+            --input-bg: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
+            background: var(--bg-primary);
+            padding: 20px 16px 40px;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* premium header */
+        .premium-header {
+            background: var(--accent-grad);
+            border-radius: var(--radius-xl);
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: var(--shadow-md);
+        }
+        .logo-area h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.3px; }
+        .logo-area p { font-size: 0.85rem; opacity: 0.9; }
+        .header-actions { display: flex; gap: 12px; }
+        .icon-btn {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .icon-btn:active { transform: scale(0.96); }
+
+        /* shops grid */
+        .shops-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .shop-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+        .shop-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .shop-name { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+        .balance-badge {
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 40px;
+            display: inline-block;
+            margin: 12px 0 8px;
+        }
+        .due { background: #fee2e2; color: #b91c1c; }
+        .advance { background: #dcfce7; color: #166534; }
+        body.dark .due { background: #7f1a1a; color: #fecaca; }
+        body.dark .advance { background: #14532d; color: #bbf7d0; }
+        .stats-progress { margin-top: 12px; background: var(--border); border-radius: 60px; height: 8px; overflow: hidden; }
+        .progress-fill { background: var(--accent); width: 0%; height: 100%; border-radius: 60px; }
+
+        /* detail panel */
+        .detail-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            animation: fadeIn 0.2s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+        .filter-input { background: var(--input-bg); border: 1px solid var(--border); border-radius: 60px; padding: 10px 18px; color: var(--text-primary); }
+        
+        input, select, textarea, button {
+            border-radius: 60px;
+            font-family: inherit;
+            font-size: 15px;
+        }
+        input, select, textarea {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            padding: 12px 18px;
+            color: var(--text-primary);
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--accent); color: var(--accent); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-sm { padding: 8px 16px; font-size: 0.8rem; }
+
+        .product-grid { display: flex; flex-direction: column; gap: 16px; max-height: 55vh; overflow-y: auto; }
+        .product-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 16px;
+        }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .mt-2 { margin-top: 12px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .history-row {
+            background: var(--input-bg);
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .edit-mode-badge {
+            background: var(--warning);
+            color: #1e293b;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 650px;
+            border-radius: 40px;
+            padding: 28px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .whatsapp-btn { background: #25D366; }
+        .print-btn { background: #475569; }
+        .highlight-border { border: 2px solid var(--warning) !important; transition: 0.2s; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="premium-header">
+        <div class="logo-area">
+            <h1>📦 Pro Shop Suite</h1>
+            <p>Orders • Credit/Cash • Smart Analytics</p>
+        </div>
+        <div class="header-actions">
+            <button id="langToggleBtn" class="icon-btn">🌐 English/हिंदी</button>
+            <button id="darkToggleBtn" class="icon-btn">🌙 Dark</button>
+            <button id="addShopQuickBtn" class="icon-btn">+ New Shop</button>
+        </div>
+    </div>
+
+    <!-- Shops Grid (main view) -->
+    <div id="shopsGridContainer" class="shops-grid"></div>
+
+    <!-- Detailed Shop Panel (hidden initially) -->
+    <div id="detailPanel" style="display: none;"></div>
+</div>
+
+<!-- Modals -->
+<div id="shopModal" class="modal"><div class="modal-content"><h3 id="modalTitle">Add Shop</h3><input type="text" id="shopNameInput" placeholder="Shop name"><input type="tel" id="shopMobileInput" placeholder="WhatsApp number" inputmode="tel"><textarea id="shopAddressInput" placeholder="Address" rows="2"></textarea><div class="flex-between mt-2"><button id="modalCancelBtn" class="btn-outline">Cancel</button><button id="modalSaveBtn">Save</button></div></div></div>
+<div id="productManagerModal" class="modal"><div class="modal-content"><h3>📦 Product Manager (Rate / Tray size)</h3><div id="productManageList"></div><button id="addNewProductBtn" class="btn-success mt-2">+ New Product</button><button id="closeProductManagerBtn" class="btn-outline mt-2">Close</button></div></div>
+
+<script>
+    // ---------- DATA MODELS ----------
+    let shops = [], products = [], dailyOrders = [], payments = [];
+    let currentShopId = null, editingShopId = null;
+    let currentLang = 'en';   // default ENGLISH
+    
+    // Full translations for both languages
+    const translations = {
+        hi: { 
+            due:"बकाया", advance:"अग्रिम", totalOrders:"कुल ऑर्डर", totalPay:"कुल भुगतान", paidPercent:"भुगतान %", 
+            edit:"एडिट", delete:"हटाएं", previousDue:"पिछला बकाया", product:"उत्पाद", qty:"मात्रा", amount:"राशि", 
+            save:"सेव करें", back:"सभी दुकानें", monthlyStats:"मासिक आँकड़े", orderEntry:"नया ऑर्डर / एडिट", 
+            paymentRecord:"जमा/भुगतान", transactions:"लेन-देन हिस्ट्री", ordersHistory:"ऑर्डर इतिहास", 
+            sendWABill:"व्हाट्सएप बिल भेजें", pdfBill:"PDF बिल", editingOrder:"✏️ एडिट मोड", 
+            noShops:"No shops, click +", addPayment:"➕ पेमेंट जोड़ें", manageProducts:"📦 प्रोडक्ट मैनेजर",
+            amountPlaceholder:"राशि (₹)", cash:"कैश", online:"ऑनलाइन", deposit:"जमा", total:"कुल"
+        },
+        en: { 
+            due:"Due", advance:"Advance", totalOrders:"Total Orders", totalPay:"Total Payment", paidPercent:"Paid %", 
+            edit:"Edit", delete:"Delete", previousDue:"Previous Due", product:"Product", qty:"Qty", amount:"Amount", 
+            save:"Save", back:"All Shops", monthlyStats:"Monthly Stats", orderEntry:"New Order / Edit", 
+            paymentRecord:"Payment / Deposit", transactions:"Transaction History", ordersHistory:"Order History", 
+            sendWABill:"Send WA Bill", pdfBill:"PDF Bill", editingOrder:"✏️ Edit Mode", 
+            noShops:"No shops found. Add a shop.", addPayment:"➕ Add Payment", manageProducts:"📦 Manage Products (Rate/Tray)",
+            amountPlaceholder:"Amount (₹)", cash:"Cash", online:"Online", deposit:"Deposit (Advance)", total:"Total"
+        }
+    };
+    function t(key) { return translations[currentLang][key] || key; }
+
+    function generateId() { return Date.now() + '-' + Math.random().toString(36).substr(2, 8); }
+    const STORAGE = { shops:'proshop_shops', products:'proshop_products', orders:'proshop_orders', payments:'proshop_payments', theme:'proshop_theme', lang:'proshop_lang' };
+    function persistAll() { localStorage.setItem(STORAGE.shops, JSON.stringify(shops)); localStorage.setItem(STORAGE.products, JSON.stringify(products)); localStorage.setItem(STORAGE.orders, JSON.stringify(dailyOrders)); localStorage.setItem(STORAGE.payments, JSON.stringify(payments)); }
+    
+    function loadData() {
+        shops = JSON.parse(localStorage.getItem(STORAGE.shops) || '[]');
+        products = JSON.parse(localStorage.getItem(STORAGE.products) || '[]');
+        dailyOrders = JSON.parse(localStorage.getItem(STORAGE.orders) || '[]');
+        payments = JSON.parse(localStorage.getItem(STORAGE.payments) || '[]');
+        if(!products.length) {
+            let defaultNames = ["Verka Green 1.5ltr","Verka Green 500ml","Verka Yellow","Dahi 350ml","Kheer","Paneer","Eggs","Biscuit","Bread","Butter","Maggie","Chips"];
+            let rates = [93,32,103,35,25,85,8,10,45,58,10,10];
+            for(let i=0;i<defaultNames.length;i++) products.push({ id:generateId(), name:defaultNames[i], rate:rates[i], traySize:1 });
+            persistAll();
+        }
+        if(!shops.length) shops.push({ id:generateId(), name:"Sharma Store", mobile:"9876543210", address:"Main Market", createdAt: new Date().toISOString() });
+    }
+
+    function getShopTotalOrders(shopId) { return dailyOrders.filter(o=>o.shopId===shopId).reduce((s,o)=>s+o.totalAmount,0); }
+    function getShopTotalPayments(shopId) { return payments.filter(p=>p.shopId===shopId).reduce((s,p)=>s+p.amount,0); }
+    function getShopBalance(shopId) { return getShopTotalOrders(shopId) - getShopTotalPayments(shopId); }
+    function getPaidPercent(shopId) { let total=getShopTotalOrders(shopId); if(total===0) return 0; return (getShopTotalPayments(shopId)/total)*100; }
+    function getBalanceBeforeDate(shopId, date) { 
+        let ordersBefore = dailyOrders.filter(o=>o.shopId===shopId && o.date < date).reduce((s,o)=>s+o.totalAmount,0);
+        let paymentsBefore = payments.filter(p=>p.shopId===shopId && p.date < date).reduce((s,p)=>s+p.amount,0);
+        return ordersBefore - paymentsBefore;
+    }
+
+    function getOrderByDate(shopId, date) { return dailyOrders.find(o=>o.shopId===shopId && o.date===date); }
+
+    // RENDER SHOPS GRID (main screen)
+    function renderShopsGrid() {
+        const container = document.getElementById('shopsGridContainer');
+        if(!container) return;
+        if(shops.length===0) { container.innerHTML=`<div class="shop-card">${t('noShops')}</div>`; return; }
+        container.innerHTML = shops.map(shop => {
+            let bal = getShopBalance(shop.id);
+            let paidPerc = getPaidPercent(shop.id);
+            return `<div class="shop-card" data-shopid="${shop.id}">
+                        <div class="shop-name">🏪 ${escapeHtml(shop.name)}</div>
+                        <div>📞 ${shop.mobile || '—'}</div>
+                        <div class="balance-badge ${bal>=0?'due':'advance'}">${bal>=0 ? t('due')+': ₹'+bal.toFixed(2) : t('advance')+': ₹'+Math.abs(bal).toFixed(2)}</div>
+                        <div class="stats-progress"><div class="progress-fill" style="width: ${paidPerc}%;"></div></div>
+                        <div style="font-size:12px; margin-top:6px;">${t('paidPercent')}: ${paidPerc.toFixed(1)}%</div>
+                    </div>`;
+        }).join('');
+        document.querySelectorAll('.shop-card').forEach(card => {
+            card.addEventListener('click', () => { const sid = card.getAttribute('data-shopid'); if(sid) openShopDetail(sid); });
+        });
+    }
+
+    function openShopDetail(shopId) {
+        currentShopId = shopId;
+        document.getElementById('shopsGridContainer').style.display = 'none';
+        const panel = document.getElementById('detailPanel');
+        panel.style.display = 'block';
+        renderFullDetailPanel();
+    }
+
+    function closeDetailPanel() {
+        document.getElementById('shopsGridContainer').style.display = 'grid';
+        document.getElementById('detailPanel').style.display = 'none';
+        currentShopId = null;
+    }
+
+    function updateEditingStatus() {
+        const date = document.getElementById('orderDatePicker')?.value;
+        if(!date || !currentShopId) return;
+        const existing = getOrderByDate(currentShopId, date);
+        const statusDiv = document.getElementById('orderEditStatus');
+        if(statusDiv) {
+            if(existing) {
+                statusDiv.innerHTML = `<span class="edit-mode-badge">✏️ ${t('editingOrder')} - ${date} (previous total: ₹${existing.totalAmount.toFixed(2)})</span>`;
+                statusDiv.style.display = 'block';
+            } else {
+                statusDiv.innerHTML = `<span class="edit-mode-badge" style="background:#10b981;">✨ New Order - ${date}</span>`;
+                statusDiv.style.display = 'block';
+            }
+        }
+    }
+
+    function renderFullDetailPanel() {
+        if(!currentShopId) return;
+        const shop = shops.find(s=>s.id===currentShopId);
+        if(!shop) return;
+        const panel = document.getElementById('detailPanel');
+        panel.innerHTML = `
+            <div class="detail-panel">
+                <div class="flex-between">
+                    <h2>🏪 ${escapeHtml(shop.name)}</h2>
+                    <div><button id="editShopDetailBtn" class="btn-outline btn-sm">✎ Edit Shop</button>
+                    <button id="closeDetailBtn" class="btn-outline btn-sm">← ${t('back')}</button></div>
+                </div>
+                <div id="shopContactDetail" style="padding:12px; background:var(--input-bg); border-radius:24px; margin-top:12px;">📞 ${shop.mobile || '—'} &nbsp; 📍 ${shop.address || '—'}</div>
+                
+                <!-- monthly filter & stats -->
+                <div class="mt-2">
+                    <div class="flex-between"><h3>${t('monthlyStats')}</h3><input type="month" id="monthFilter" class="filter-input"></div>
+                    <div id="monthlyStatsCard" style="background:var(--input-bg); border-radius:28px; padding:16px; margin-top:12px;"></div>
+                </div>
+                
+                <!-- ORDER ENTRY SECTION -->
+                <div class="mt-2" style="background:var(--card-bg); border-radius:28px; padding:20px; border:1px solid var(--border);">
+                    <div class="flex-between">
+                        <h3>📅 ${t('orderEntry')}</h3>
+                        <input type="date" id="orderDatePicker" class="filter-input">
+                    </div>
+                    <div id="orderEditStatus" class="mt-2" style="margin-bottom:12px;"></div>
+                    <div id="productOrderList" class="product-grid mt-2"></div>
+                    <div class="flex-between mt-2">
+                        <strong style="font-size:1.4rem;">💰 ${t('total')}: ₹<span id="orderTotalDisplay">0</span></strong>
+                        <button id="saveOrderWithWhatsappBtn" class="btn-success">💾 ${t('save')} & 📲 Send</button>
+                    </div>
+                    <div class="mt-2"><button id="openProductManagerBtn" class="btn-outline btn-sm" style="width:100%;">${t('manageProducts')}</button></div>
+                </div>
+                
+                <!-- ORDER HISTORY -->
+                <div class="mt-2"><h3>📜 ${t('ordersHistory')}</h3><div id="ordersHistoryList" style="max-height:280px; overflow-y:auto;"></div></div>
+                
+                <!-- PAYMENT + TRANSACTIONS -->
+                <div class="mt-2 grid-2">
+                    <div style="background:var(--input-bg); border-radius:28px; padding:20px;">
+                        <h3>💰 ${t('paymentRecord')}</h3>
+                        <input type="number" id="paymentAmount" placeholder="${t('amountPlaceholder')}" inputmode="decimal" style="width:100%;">
+                        <input type="date" id="paymentDate" style="width:100%; margin-top:8px;">
+                        <select id="paymentMethod" style="width:100%; margin-top:8px;">
+                            <option value="Cash">💵 ${t('cash')}</option><option value="Online">📱 ${t('online')}</option><option value="Deposit">🏦 ${t('deposit')}</option>
+                        </select>
+                        <button id="addPaymentBtn" class="btn-success mt-2" style="width:100%;">${t('addPayment')}</button>
+                    </div>
+                    <div style="background:var(--input-bg); border-radius:28px; padding:20px;">
+                        <h3>📋 ${t('transactions')}</h3>
+                        <div id="transactionHistory" style="max-height:250px; overflow-y:auto;"></div>
+                        <div id="balanceSummaryBox" class="mt-2" style="font-weight:800;"></div>
+                        <div class="flex-between mt-2">
+                            <button id="sendFullWhatsappBtn" class="whatsapp-btn btn-sm">📲 ${t('sendWABill')}</button>
+                            <button id="generatePdfBtn" class="print-btn btn-sm">🖨️ ${t('pdfBill')}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.getElementById('orderDatePicker').value = new Date().toISOString().split('T')[0];
+        document.getElementById('monthFilter').value = `${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,'0')}`;
+        attachDetailEvents();
+        renderProductOrderInputs();
+        renderOrdersHistory();
+        renderTransactionHistory();
+        applyMonthFilter();
+        updateEditingStatus();
+    }
+
+    function attachDetailEvents() {
+        document.getElementById('closeDetailBtn').addEventListener('click', closeDetailPanel);
+        document.getElementById('editShopDetailBtn').addEventListener('click', () => { let s=shops.find(s=>s.id===currentShopId); if(s) openShopModal(s); });
+        document.getElementById('addPaymentBtn').addEventListener('click', addPayment);
+        document.getElementById('saveOrderWithWhatsappBtn').addEventListener('click', saveCurrentOrderAndWhatsApp);
+        document.getElementById('sendFullWhatsappBtn').addEventListener('click', sendFullStatement);
+        document.getElementById('generatePdfBtn').addEventListener('click', generateStyledPDF);
+        document.getElementById('openProductManagerBtn').addEventListener('click', openProductManager);
+        document.getElementById('monthFilter').addEventListener('change', applyMonthFilter);
+        document.getElementById('orderDatePicker').addEventListener('change', () => { 
+            renderProductOrderInputs(); 
+            updateEditingStatus(); 
+        });
+    }
+
+    function renderProductOrderInputs() {
+        if(!currentShopId) return;
+        let selectedDate = document.getElementById('orderDatePicker').value;
+        let existingOrder = getOrderByDate(currentShopId, selectedDate);
+        const container = document.getElementById('productOrderList');
+        if(!container) return;
+        container.innerHTML = products.map(prod => {
+            let tray=0, piece=0;
+            if(existingOrder) { 
+                let it = existingOrder.items.find(i=>i.productId===prod.id); 
+                if(it){ tray=it.trayQty; piece=it.pieceQty; } 
+            }
+            let totalQty = (tray * prod.traySize) + piece;
+            let lineTotal = totalQty * prod.rate;
+            return `<div class="product-item" data-pid="${prod.id}">
+                        <div class="flex-between"><strong>${escapeHtml(prod.name)}</strong><span>₹${prod.rate}/pc | Tray:${prod.traySize}pcs</span></div>
+                        <div class="grid-2 mt-2">
+                            <div><label>📦 Tray (${prod.traySize} pcs)</label><input type="number" class="tray-input" value="${tray}" min="0" step="1" data-id="${prod.id}" inputmode="numeric"></div>
+                            <div><label>🧾 Extra pieces</label><input type="number" class="piece-input" value="${piece}" min="0" step="1" data-id="${prod.id}" inputmode="numeric"></div>
+                        </div>
+                        <div class="line-total" id="lineTotal_${prod.id}">💰 Total: ₹${lineTotal.toFixed(2)}</div>
+                    </div>`;
+        }).join('');
+        document.querySelectorAll('.tray-input, .piece-input').forEach(inp => inp.addEventListener('input', (e) => { 
+            const pid = inp.closest('.product-item').getAttribute('data-pid');
+            updateLineTotal(pid); 
+            calcOrderTotal(); 
+        }));
+        calcOrderTotal();
+        updateEditingStatus();
+    }
+
+    function updateLineTotal(pid) { 
+        let card = document.querySelector(`.product-item[data-pid="${pid}"]`); 
+        if(!card) return; 
+        let tray=parseFloat(card.querySelector('.tray-input')?.value)||0, piece=parseFloat(card.querySelector('.piece-input')?.value)||0; 
+        let prod=products.find(p=>p.id===pid); 
+        if(prod){ 
+            let totalQty=(tray*prod.traySize)+piece; 
+            let total=totalQty*prod.rate; 
+            document.getElementById(`lineTotal_${pid}`).innerText=`💰 Total: ₹${total.toFixed(2)}`; 
+        } 
+    }
+    function calcOrderTotal() { 
+        let total=0; 
+        products.forEach(prod=>{ 
+            let card=document.querySelector(`.product-item[data-pid="${prod.id}"]`); 
+            if(card){ 
+                let tray=parseFloat(card.querySelector('.tray-input')?.value)||0, piece=parseFloat(card.querySelector('.piece-input')?.value)||0; 
+                total+=((tray*prod.traySize)+piece)*prod.rate; 
+            } 
+        }); 
+        document.getElementById('orderTotalDisplay').innerText=total.toFixed(2); 
+        return total; 
+    }
+
+    async function saveCurrentOrderAndWhatsApp() {
+        if(!currentShopId) return alert("Please select a shop");
+        let date = document.getElementById('orderDatePicker').value;
+        if(!date) return alert("Please select a date");
+        let items=[], totalAmount=0;
+        for(let prod of products){
+            let card=document.querySelector(`.product-item[data-pid="${prod.id}"]`);
+            if(card){
+                let trayQty=parseFloat(card.querySelector('.tray-input')?.value)||0;
+                let pieceQty=parseFloat(card.querySelector('.piece-input')?.value)||0;
+                let totalQty=(trayQty*prod.traySize)+pieceQty;
+                let lineTotal=totalQty*prod.rate;
+                if(totalQty>0) items.push({ productId:prod.id, trayQty, pieceQty, totalQty, lineTotal });
+                totalAmount+=lineTotal;
+            }
+        }
+        let existingOrder = getOrderByDate(currentShopId, date);
+        let actionMsg = existingOrder ? "Order updated" : "New order saved";
+        let newOrder = { id: existingOrder ? existingOrder.id : generateId(), shopId:currentShopId, date, items, totalAmount };
+        if(existingOrder) {
+            let index = dailyOrders.findIndex(o=>o.id===existingOrder.id);
+            if(index!==-1) dailyOrders[index]=newOrder;
+        } else {
+            dailyOrders.push(newOrder);
+        }
+        persistAll();
+        renderOrdersHistory(); 
+        renderTransactionHistory(); 
+        renderShopsGrid();
+        renderProductOrderInputs();
+        updateEditingStatus();
+        alert(`${actionMsg} (${date}) ₹${totalAmount.toFixed(2)}`);
+        sendOrderWhatsApp(newOrder, existingOrder ? true : false);
+    }
+
+    function sendOrderWhatsApp(order, isUpdate=false) {
+        let shop = shops.find(s=>s.id===currentShopId);
+        if(!shop || !shop.mobile) return alert("Mobile number missing");
+        let prevBalance = getBalanceBeforeDate(currentShopId, order.date);
+        let mobileClean = shop.mobile.replace(/\D/g,'');
+        let msg = `${isUpdate ? "✏️ *ORDER UPDATE* ✏️\n" : "🛒 *NEW ORDER* 🛒\n"}🏪 ${shop.name}\n📅 ${order.date}\n━━━━━━━━━━━━━━━━\n💰 *Previous Due:* ₹${prevBalance.toFixed(2)}\n📦 *Today's Order:*\n`;
+        for(let it of order.items){
+            let prod = products.find(p=>p.id===it.productId);
+            if(prod){
+                let qtyText = `${it.trayQty>0?it.trayQty+' Tray('+(it.trayQty*prod.traySize)+' pcs)':''} ${it.pieceQty>0?it.pieceQty+' pcs':''}`.trim();
+                msg += `▸ ${prod.name} : ${qtyText} = ₹${it.lineTotal.toFixed(2)}\n`;
+            }
+        }
+        msg += `━━━━━━━━━━━━━━━━\n💰 Total Order: ₹${order.totalAmount.toFixed(2)}\n📌 New Total Due: ₹${(prevBalance+order.totalAmount).toFixed(2)}\nThank you!`;
+        window.open(`https://wa.me/${mobileClean}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function renderOrdersHistory() {
+        if(!currentShopId) return;
+        let shopOrders = dailyOrders.filter(o=>o.shopId===currentShopId).sort((a,b)=>b.date.localeCompare(a.date));
+        let html = shopOrders.map(ord=>`<div class="history-row"><div><strong>📅 ${ord.date}</strong>  ₹${ord.totalAmount.toFixed(2)} (${ord.items.length} items)</div><div><button class="editOrderBtn btn-sm btn-outline" data-date="${ord.date}">✎ ${t('edit')}</button> <button class="delOrderBtn btn-sm btn-danger" data-id="${ord.id}">🗑️ ${t('delete')}</button></div></div>`).join('');
+        if(!html) html='<div class="history-row">No orders</div>';
+        document.getElementById('ordersHistoryList').innerHTML = html;
+        document.querySelectorAll('.editOrderBtn').forEach(btn=>btn.addEventListener('click',()=>{
+            let dateVal = btn.getAttribute('data-date');
+            document.getElementById('orderDatePicker').value = dateVal;
+            renderProductOrderInputs();
+            updateEditingStatus();
+            document.getElementById('orderDatePicker').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }));
+        document.querySelectorAll('.delOrderBtn').forEach(btn=>btn.addEventListener('click',()=>{ if(confirm("Delete order?")){ let id=btn.getAttribute('data-id'); dailyOrders=dailyOrders.filter(o=>o.id!==id); persistAll(); renderOrdersHistory(); renderTransactionHistory(); renderShopsGrid(); renderProductOrderInputs(); updateEditingStatus(); } }));
+    }
+
+    function renderTransactionHistory() {
+        if(!currentShopId) return;
+        let trans = [];
+        dailyOrders.filter(o=>o.shopId===currentShopId).forEach(o=>trans.push({type:'order', date:o.date, amount:o.totalAmount, id:o.id}));
+        payments.filter(p=>p.shopId===currentShopId).forEach(p=>trans.push({type:'payment', date:p.date, amount:p.amount, method:p.method, id:p.id}));
+        trans.sort((a,b)=>a.date.localeCompare(b.date));
+        let html = trans.map(t=>`<div class="history-row"><div>${t.type==='order'?'📦 ORDER':'💰 PAYMENT'} ${t.date} : ${t.type==='order'?'- ₹'+t.amount.toFixed(2):'+ ₹'+t.amount.toFixed(2)} ${t.method?`(${t.method})`:''}</div><div><button class="delTransBtn btn-sm btn-danger" data-type="${t.type}" data-id="${t.id}">🗑️</button></div></div>`).join('');
+        document.getElementById('transactionHistory').innerHTML = html || '<div>No data</div>';
+        let totalOrd=getShopTotalOrders(currentShopId), totalPay=getShopTotalPayments(currentShopId), bal=totalOrd-totalPay;
+        document.getElementById('balanceSummaryBox').innerHTML = `<div>📦 Total Orders: ₹${totalOrd.toFixed(2)}</div><div>💵 Total Payments: ₹${totalPay.toFixed(2)}</div><div style="color:${bal>=0?'#f97316':'#10b981'}">${bal>=0? 'Due : ₹'+bal.toFixed(2): 'Advance : ₹'+Math.abs(bal).toFixed(2)}</div>`;
+        document.querySelectorAll('.delTransBtn').forEach(btn=>btn.addEventListener('click',()=>{ let type=btn.getAttribute('data-type'), id=btn.getAttribute('data-id'); if(confirm("Delete?")){ if(type==='order') dailyOrders=dailyOrders.filter(o=>o.id!==id); else payments=payments.filter(p=>p.id!==id); persistAll(); renderTransactionHistory(); renderOrdersHistory(); renderShopsGrid(); renderProductOrderInputs(); updateEditingStatus(); } }));
+    }
+
+    function addPayment() { if(!currentShopId) return; let amt=parseFloat(document.getElementById('paymentAmount').value); let date=document.getElementById('paymentDate').value||new Date().toISOString().split('T')[0]; let method=document.getElementById('paymentMethod').value; if(isNaN(amt)||amt<=0) return; payments.push({id:generateId(), shopId:currentShopId, amount:amt, date, method}); persistAll(); renderTransactionHistory(); renderShopsGrid(); document.getElementById('paymentAmount').value=''; }
+    function applyMonthFilter() { let month = document.getElementById('monthFilter').value; if(!month && currentShopId) return; let filteredOrders = dailyOrders.filter(o=>o.shopId===currentShopId && o.date.startsWith(month)); let totalOrd = filteredOrders.reduce((s,o)=>s+o.totalAmount,0); let filteredPayments = payments.filter(p=>p.shopId===currentShopId && p.date.startsWith(month)); let totalPay = filteredPayments.reduce((s,p)=>s+p.amount,0); let paidPerc = totalOrd===0?0:(totalPay/totalOrd)*100; document.getElementById('monthlyStatsCard').innerHTML = `<div class="flex-between"><span>🗓️ ${month} :</span><span>📦 Orders: ₹${totalOrd.toFixed(2)}</span><span>💰 Deposits: ₹${totalPay.toFixed(2)}</span><span>📊 Paid %: ${paidPerc.toFixed(1)}%</span></div><div class="stats-progress mt-2"><div class="progress-fill" style="width:${paidPerc}%;"></div></div>`; }
+    function sendFullStatement() { let shop=shops.find(s=>s.id===currentShopId); if(!shop||!shop.mobile) return; let msg=`📑 *FULL STATEMENT* ${shop.name}\n━━━━━━━━━━\n`; let orders=dailyOrders.filter(o=>o.shopId===currentShopId).sort((a,b)=>a.date.localeCompare(b.date)); orders.forEach(o=>msg+=`📅 ${o.date} : ₹${o.totalAmount.toFixed(2)}\n`); let pays=payments.filter(p=>p.shopId===currentShopId); pays.forEach(p=>msg+=`💰 ${p.date} +₹${p.amount} (${p.method})\n`); let bal=getShopBalance(currentShopId); msg+=`━━━━━━━━━━\nTotal Due: ₹${bal.toFixed(2)}`; window.open(`https://wa.me/${shop.mobile.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank'); }
+    function generateStyledPDF() { let shop=shops.find(s=>s.id===currentShopId); if(!shop) return; let orders=dailyOrders.filter(o=>o.shopId===currentShopId).sort((a,b)=>a.date.localeCompare(b.date)); let win=window.open('','_blank'); let html=`<html><head><title>${shop.name}_Bill</title><style>body{font-family:sans-serif;padding:20px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ccc;padding:8px;text-align:left}</style></head><body><h2>${shop.name}</h2><p>${shop.mobile} | ${shop.address}</p><h3>Order History (Product wise)</h3>`; orders.forEach(ord=>{ html+=`<h4>📅 ${ord.date} | Total: ₹${ord.totalAmount.toFixed(2)}</h4><table><th>#</th><th>Product</th><th>Qty (pcs)</th><th>Rate</th><th>Amount</th></tr>`; let idx=1; ord.items.forEach(it=>{ let p=products.find(pr=>pr.id===it.productId); if(p){ let qty=(it.trayQty*p.traySize)+it.pieceQty; html+=`<tr><td>${idx++}</td><td>${p.name}</td><td>${qty}</td><td>₹${p.rate}</td><td>₹${it.lineTotal.toFixed(2)}</td></tr>`; } }); html+=`</table><br/>`; }); let prevBal=orders.length>0?getBalanceBeforeDate(currentShopId, orders[0].date):0; html+=`<div><strong>Opening Due: ₹${prevBal.toFixed(2)}</strong></div><div><strong>Total Due: ₹${getShopBalance(currentShopId).toFixed(2)}</strong></div></body></html>`; win.document.write(html); win.document.close(); win.print(); }
+    
+    // PRODUCT MANAGER (fully English UI)
+    function refreshProductManagerUI() {
+        let listDiv = document.getElementById('productManageList');
+        if(!listDiv) return;
+        listDiv.innerHTML = products.map(p=>`<div class="flex-between" style="margin-bottom:12px;"><span>${escapeHtml(p.name)}</span><input type="number" class="prate" value="${p.rate}" step="any" style="width:80px;"><input type="number" class="ptray" value="${p.traySize}" step="1" style="width:70px;"><button class="updateProd" data-id="${p.id}">✅</button><button class="delProd" data-id="${p.id}">❌</button></div>`).join('');
+        document.querySelectorAll('.updateProd').forEach(btn=>btn.addEventListener('click',()=>{ let id=btn.getAttribute('data-id'); let div=btn.closest('div'); let rate=parseFloat(div.querySelector('.prate').value); let tray=parseInt(div.querySelector('.ptray').value); let prod=products.find(p=>p.id===id); if(prod&&!isNaN(rate)&&tray>0){ prod.rate=rate; prod.traySize=tray; persistAll(); refreshProductManagerUI(); if(currentShopId) renderProductOrderInputs(); } }));
+        document.querySelectorAll('.delProd').forEach(btn=>btn.addEventListener('click',()=>{ if(confirm("Delete product?")){ let id=btn.getAttribute('data-id'); products=products.filter(p=>p.id!==id); persistAll(); refreshProductManagerUI(); if(currentShopId) renderProductOrderInputs(); } }));
+    }
+    function openProductManager(){ let modal=document.getElementById('productManagerModal'); refreshProductManagerUI(); modal.style.display='flex'; }
+    function openShopModal(editShop=null){ let modal=document.getElementById('shopModal'); document.getElementById('modalTitle').innerText=editShop?"Edit Shop":"Add Shop"; if(editShop){ document.getElementById('shopNameInput').value=editShop.name; document.getElementById('shopMobileInput').value=editShop.mobile||''; document.getElementById('shopAddressInput').value=editShop.address||''; editingShopId=editShop.id; } else { document.getElementById('shopNameInput').value=''; document.getElementById('shopMobileInput').value=''; document.getElementById('shopAddressInput').value=''; editingShopId=null; } modal.style.display='flex'; }
+    function saveShopModal(){ let name=document.getElementById('shopNameInput').value.trim(); if(!name) return; let mobile=document.getElementById('shopMobileInput').value.trim(); let address=document.getElementById('shopAddressInput').value.trim(); if(editingShopId){ let idx=shops.findIndex(s=>s.id===editingShopId); if(idx!==-1) shops[idx]={...shops[idx], name, mobile, address}; } else shops.push({id:generateId(), name, mobile, address}); persistAll(); document.getElementById('shopModal').style.display='none'; renderShopsGrid(); if(currentShopId) renderFullDetailPanel(); }
+    function toggleLanguage(){ currentLang=currentLang==='hi'?'en':'hi'; localStorage.setItem(STORAGE.lang, currentLang); renderShopsGrid(); if(currentShopId) renderFullDetailPanel(); }
+    function initTheme(){ let saved=localStorage.getItem(STORAGE.theme); if(saved==='dark') document.body.classList.add('dark'); else if(saved==='light') document.body.classList.remove('dark'); else if(window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark'); }
+    function toggleTheme(){ document.body.classList.toggle('dark'); localStorage.setItem(STORAGE.theme, document.body.classList.contains('dark')?'dark':'light'); }
+    function escapeHtml(str){ return String(str).replace(/[&<>]/g, m=> m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+
+    document.getElementById('addShopQuickBtn').addEventListener('click',()=>openShopModal(null));
+    document.getElementById('langToggleBtn').addEventListener('click',toggleLanguage);
+    document.getElementById('darkToggleBtn').addEventListener('click',toggleTheme);
+    document.getElementById('modalCancelBtn').addEventListener('click',()=>document.getElementById('shopModal').style.display='none');
+    document.getElementById('modalSaveBtn').addEventListener('click',saveShopModal);
+    document.getElementById('closeProductManagerBtn').addEventListener('click',()=>document.getElementById('productManagerModal').style.display='none');
+    document.getElementById('addNewProductBtn').addEventListener('click',()=>{ let name=prompt("New product name"); if(name){ let rate=parseFloat(prompt("Rate (₹)")); let tray=parseInt(prompt("Pieces per tray",1)); products.push({id:generateId(), name, rate:rate||0, traySize:tray||1}); persistAll(); refreshProductManagerUI(); if(currentShopId) renderProductOrderInputs(); } });
+    document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',(e)=>{ if(e.target===m) m.style.display='none'; }));
+
+    loadData(); initTheme(); let savedLang=localStorage.getItem(STORAGE.lang); if(savedLang) currentLang=savedLang; renderShopsGrid();
+</script>
+</body>
+</html>
